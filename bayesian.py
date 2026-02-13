@@ -48,14 +48,6 @@ P(o2 | o1) = {P_o2_o1}
         return well_formatted_output
 
 
-# # Parameters from the image
-# p_g = 0.6               # P(G)
-# p_o1_given_g = 0.5      # P(o1|g)
-# p_o1_given_not_g = 0.05 # P(o1|~g)
-# p_o2_given_g = 0.75     # P(o2|g)
-# p_o2_given_not_g = 0.25 # P(o2|~g)
-
-
 p_g = np.double(input("Probability of G: "))
 p_o1_given_g = np.double(input("Probability of o1 given G: "))
 p_o1_given_not_g = np.double(input("Probability of o1 given not G: "))
