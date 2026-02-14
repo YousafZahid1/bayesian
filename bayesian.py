@@ -1,68 +1,39 @@
 import numpy as np
-import time
-
-class Node:
-    def __init__(self):
-        pass
-
-class BayesianNetwork:
-    def __init__(self, p_g, p_o1_given_g, p_o1_given_not_g, p_o2_given_g, p_o2_given_not_g):
-        self.P_G = np.array([1 - p_g, p_g])
-        self.P_o1_given_G = np.array([p_o1_given_not_g, p_o1_given_g])
-        self.P_o2_given_G = np.array([p_o2_given_not_g, p_o2_given_g])
-    
-    def find_prob(self):
-        ## a) P(o2 | g, ~o1)
-        P_o2_g_noto1 = f"{self.P_o2_given_G[1]:.4f}"
-        
-        ## b) P(g | o1, o2)
-        numerator_b = self.P_G[1] * self.P_o1_given_G[1] * self.P_o2_given_G[1]
-        denominator_b = (self.P_G[1] * self.P_o1_given_G[1] * self.P_o2_given_G[1] + 
-                        self.P_G[0] * self.P_o1_given_G[0] * self.P_o2_given_G[0])
-        P_g_o1_o2 = f"{numerator_b / denominator_b:.4f}"
-        
-        ## c) P(g | ~o1, o2)
-        numerator_c = self.P_G[1] * (1 - self.P_o1_given_G[1]) * self.P_o2_given_G[1]
-        denominator_c = (self.P_G[1] * (1 - self.P_o1_given_G[1]) * self.P_o2_given_G[1] + 
-                        self.P_G[0] * (1 - self.P_o1_given_G[0]) * self.P_o2_given_G[0])
-        P_g_noto1_o2 = f"{numerator_c / denominator_c:.4f}"
-        
-        ## d) P(g | ~o1, ~o2)
-        numerator_d = self.P_G[1] * (1 - self.P_o1_given_G[1]) * (1 - self.P_o2_given_G[1])
-        denominator_d = (self.P_G[1] * (1 - self.P_o1_given_G[1]) * (1 - self.P_o2_given_G[1]) + 
-                        self.P_G[0] * (1 - self.P_o1_given_G[0]) * (1 - self.P_o2_given_G[0]))
-        P_g_noto1_noto2 = f"{numerator_d / denominator_d:.4f}"
-        
-        ## e) P(o2 | o1)
-        numerator_e = (self.P_G[1] * self.P_o1_given_G[1] * self.P_o2_given_G[1] + 
-                      self.P_G[0] * self.P_o1_given_G[0] * self.P_o2_given_G[0])
-        denominator_e = self.P_G[1] * self.P_o1_given_G[1] + self.P_G[0] * self.P_o1_given_G[0]
-        P_o2_o1 = f"{numerator_e / denominator_e:.4f}"
-        
-        well_formatted_output = f"""P(o2 | g, ~o1) = {P_o2_g_noto1}
-P(g | o1, o2) = {P_g_o1_o2}
-P(g | ~o1, o2) = {P_g_noto1_o2}
-P(g | ~o1, ~o2) = {P_g_noto1_noto2}
-P(o2 | o1) = {P_o2_o1}
-"""
-        return well_formatted_output
-
-
-p_g = np.double(input("Probability of G: "))
-p_o1_given_g = np.double(input("Probability of o1 given G: "))
-p_o1_given_not_g = np.double(input("Probability of o1 given not G: "))
-p_o2_given_g = np.double(input("Probability of o2 given G: "))
-p_o2_given_not_g = np.double(input("Probability of o2 given not G: "))
-
-
-bn = BayesianNetwork(p_g, p_o1_given_g, p_o1_given_not_g, p_o2_given_g, p_o2_given_not_g)
-value = bn.find_prob()
 
 print("""
-   G
-  / \\
- o1  o2
+P(B | J, M) for:
+
+    B      E
+     \\    /
+      \\  /
+       A
+      / \\
+     J   M
 """)
-store = "o1 is dependent on G and o2 is dependent on G. The structure is:"
-print(f"{store}")
-print(value)
+
+p_b, p_e = 0.001, 0.002
+
+p_a_be, p_a_bne, p_a_nbe, p_a_nbne = 0.95, 0.94, 0.29, 0.001
+
+p_j_a, p_j_na = 0.90, 0.05
+p_m_a, p_m_na = 0.70, 0.01
+
+jm_a = p_j_a * p_m_a
+jm_na = p_j_na * p_m_na
+
+score_b = p_b * (
+    p_e * (p_a_be * jm_a + (1 - p_a_be) * jm_na) +
+    (1 - p_e) * (p_a_bne * jm_a + (1 - p_a_bne) * jm_na)
+)
+
+score_nb = (1 - p_b) * (
+    p_e * (p_a_nbe * jm_a + (1 - p_a_nbe) * jm_na) +
+    (1 - p_e) * (p_a_nbne * jm_a + (1 - p_a_nbne) * jm_na)
+)
+
+z = score_b + score_nb
+result = score_b / z
+
+print(f"score(B)  = {score_b:.8f}")
+print(f"score(~B) = {score_nb:.8f}")
+print(f"P(B|J,M)  = {result:.6f}")
